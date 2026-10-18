@@ -839,6 +839,8 @@ mod tests {
 
                 default-column-display "tabbed"
 
+                allow-sparse-non-empty-workspaces                
+
                 insert-hint {
                     color "rgb(255, 200, 127)"
                     gradient from="rgba(10, 20, 30, 1.0)" to="#0080ffff" relative-to="workspace-view"
@@ -1484,6 +1486,7 @@ mod tests {
                 center_focused_column: OnOverflow,
                 always_center_single_column: false,
                 empty_workspace_above_first: false,
+                allow_sparse_non_empty_workspaces: true,
                 default_column_display: Tabbed,
                 gaps: 8.0,
                 struts: Struts {
