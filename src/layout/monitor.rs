@@ -678,6 +678,58 @@ impl<W: LayoutElement> Monitor<W> {
         }
     }
 
+    pub fn normalize_workspaces(&mut self, target_length: Option<usize>) {
+        assert!(self.workspace_switch.is_none());
+
+        if self.options.layout.empty_workspace_above_first
+            && self
+                .workspaces
+                .first()
+                .map_or(true, Workspace::has_windows_or_name)
+        {
+            self.add_workspace_top();
+        }
+
+        let mut clean_up_range_start = if self.options.layout.empty_workspace_above_first {
+            1
+        } else {
+            0
+        };
+
+        if self.options.layout.allow_sparse_non_empty_workspaces {
+            if let Some(target_length) = target_length {
+                clean_up_range_start = clean_up_range_start.max(target_length);
+
+                for _ in self.workspaces.len()..target_length {
+                    self.add_workspace_bottom();
+                }
+            }
+        }
+
+        if self
+            .workspaces
+            .last()
+            .map_or(true, Workspace::has_windows_or_name)
+        {
+            self.add_workspace_bottom();
+        }
+
+        let clean_up_range_end = self.workspaces.len() - 1;
+
+        for idx in (clean_up_range_start..clean_up_range_end).rev() {
+            if self.active_workspace_idx != idx && !self.workspaces[idx].has_windows_or_name() {
+                self.workspaces.remove(idx);
+                if self.active_workspace_idx > idx {
+                    self.active_workspace_idx -= 1;
+                }
+            } else {
+                if self.options.layout.allow_sparse_non_empty_workspaces {
+                    break;
+                }
+            }
+        }
+    }
+
     pub fn unname_workspace(&mut self, id: WorkspaceId) -> bool {
         let Some(idx) = self.idx_of_ws(id) else {
             return false;
